@@ -109,4 +109,14 @@ const d=e.target.closest('dialog');if(d&&(e.target===d||e.target.closest('.ferme
 cadre.addEventListener('load',()=>{if(lec.open)lec.classList.add('pret')});
 lec.addEventListener('close',()=>cadre.src='about:blank');
 </script><script>document.addEventListener('click',e=>{const b=e.target.closest('[data-go="fiches"]');if(!b)return;const s=b.closest('section.ch'),ch=s&&s.id!=='fiches'?s.id:null,r=document.querySelector('#fiches .ret');
-r.dataset.go=ch||'home';r.textContent=ch?'← '+ch.toUpperCase():'← Accueil';document.getElementById('acc-fiches').hidden=!ch});</script></body></html>
+r.dataset.go=ch||'home';r.textContent=ch?'← '+ch.toUpperCase():'← Accueil';document.getElementById('acc-fiches').hidden=!ch});</script><script>(()=>{const ret=()=>document.querySelector('#fiches .ret'),vue=()=>(document.querySelector('section.on')||{}).id;
+let restaure=false;
+const etat=id=>({id,go:ret().dataset.go,txt:ret().textContent}),url=id=>id==='home'?location.pathname+location.search:'#p-'+id;
+function montrer(id,e){restaure=true;if(e&&e.go){ret().dataset.go=e.go;ret().textContent=e.txt}
+if(id==='admin'||id==='verrou')document.querySelector('[data-go="verrou"]').click();
+else document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+scrollTo(0,0);setTimeout(()=>restaure=false)}
+const lu=()=>{const id=location.hash.slice(3);return location.hash.startsWith('#p-')&&document.querySelector('section[id="'+id+'"]')?id:'home'};
+new MutationObserver(()=>setTimeout(()=>{const id=vue();if(!id||restaure||id===lu())return;history.pushState(etat(id),'',url(id))})).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+addEventListener('popstate',e=>montrer(lu(),e.state));
+if(lu()!=='home')montrer(lu(),history.state)})();</script></body></html>
