@@ -8,3 +8,6 @@
 
 ## 1.2 (27/12/2026)
 - Téléphone, page d’accueil : ordre Fiches pratiques, Tableau périodique, Outils, Contactez-moi.
+
+## 1.3 (27/12/2026)
+- Vidéos et Simulation : une fenêtre avec l’étiquette du lien, même lorsqu’il n’y en a qu’un.
