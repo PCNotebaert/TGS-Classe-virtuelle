@@ -5,3 +5,6 @@
 
 ## 1.1 (27/12/2026)
 - Affichage adapté au téléphone (colonnes, gros boutons, documents ouverts en plein écran). Ordinateur inchangé.
+
+## 1.2 (27/12/2026)
+- Téléphone, page d’accueil : ordre Fiches pratiques, Tableau périodique, Outils, Contactez-moi.
