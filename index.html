@@ -29,7 +29,7 @@ input{width:19px;height:19px;flex:none;accent-color:#5a8f4a}
 .act{top:655px;padding:9px 20px;font-size:19px;--c:#6a52c4}form{position:absolute;left:440px;top:230px;width:400px;display:flex;flex-direction:column;gap:14px;align-items:center;background:rgba(251,247,236,.9);border-top:3px solid #3b2b30;border-radius:8px 18px;padding:26px}
 form p{font-size:19px;text-align:center}#erreur{color:#9b2c22;min-height:22px}
 form input{width:100%;height:44px;font:20px Garamond,serif;padding:0 12px;border:1px solid #3b2b30;border-radius:6px;background:#fff}
-form .souv{font-size:18px;align-self:flex-start}form .souv input{width:19px;height:19px;padding:0}#oubli[hidden]{display:none}form button{position:static;justify-content:center;padding:9px 30px;font-size:20px}#publier{left:70px;--c:#b5483f}#etat{position:absolute;left:70px;right:70px;top:700px;text-align:center;font-size:16px}
+form .souv{font-size:18px;align-self:flex-start}form .souv input{width:19px;height:19px;padding:0}#oubli[hidden]{display:none}form button{position:static;justify-content:center;padding:9px 30px;font-size:20px}#publier{left:70px;--c:#b5483f}#etat{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:50;box-sizing:border-box;width:min(720px,94vw);margin:0;padding:14px 22px;text-align:center;font-size:21px;font-weight:600;border:2px solid #b5862b;border-radius:10px;background:#fdf3d8;color:#3b2b30;box-shadow:0 6px 24px #0004}#etat:empty{display:none}#etat.ok{background:#e3efda;border-color:#4f7d3a}#etat.err{background:#f8dcd6;border-color:#b5483f}#publier:disabled{opacity:.6;cursor:progress}
 #cle{width:520px;padding:24px;border:0;border-top:4px solid #b5483f;border-radius:10px 20px;background:#fbf7ec;margin:auto;text-align:center;font-size:19px}#cle[open]{display:flex;flex-direction:column;gap:14px}
 #cle input[type=password]{width:100%;box-sizing:border-box;flex:none;height:44px;font-size:18px;padding:0 10px;border:1px solid #3b2b30;border-radius:6px}#cle .souv{justify-content:center}#cle div{display:flex;gap:16px;justify-content:center}#cle div button{position:static;padding:8px 26px}.ch h1,.ch .sur{margin-left:40px;margin-right:40px}
 .tuiles{position:absolute;left:30px;right:30px;top:204px;display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
@@ -66,7 +66,7 @@ function maj(){document.querySelectorAll('[data-code]').forEach(c=>c.hidden=!act
 document.querySelectorAll('.listes input').forEach(i=>i.checked=actifs.has(i.value));
 document.querySelectorAll('.grille').forEach(g=>g.querySelector('.vide').style.display=g.querySelector('.carte:not([hidden])')?'none':'block');
 }
-function garder(){const e=document.getElementById('etat');if(e)e.textContent='Modifications pas encore publiées.'}
+function garder(){const e=document.getElementById('etat');if(e){e.textContent='Modifications pas encore publiées : cliquez sur « Publier pour les élèves ».';e.className=''}}
 document.addEventListener('change',e=>{if(!e.target.closest('.listes'))return;e.target.checked?actifs.add(e.target.value):actifs.delete(e.target.value);garder();maj()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tout]');if(!b)return;actifs=new Set(b.dataset.tout==='1'?[...document.querySelectorAll('.listes input')].map(i=>i.value):[]);garder();maj()});
 maj();
@@ -84,17 +84,22 @@ if(!ref){if(v.length<6)return $('erreur').textContent='Au moins 6 caractères.';
 const h=await empreinte(v);window.secret=h;try{localStorage.setItem(SECRET,h)}catch(x){}}
 else if(await empreinte(v)!==ref){$('mdp').value='';return $('erreur').textContent='Mot de passe incorrect.'}
 const r=$('souv').checked;ecrire(SOUV,r?lire():null);$('oubli').hidden=!r;$('mdp').value=$('mdp2').value='';ouvrir('admin')});
-const API='https://api.github.com/repos/PCNotebaert/TGS-Classe-virtuelle/contents/chapitres.json',JETON='classe-jeton',etat=t=>$('etat').textContent=t;
+const API='https://api.github.com/repos/PCNotebaert/TGS-Classe-virtuelle/contents/chapitres.json',JETON='classe-jeton',etat=(t,c='')=>{const e=$('etat');e.textContent=t;e.className=c};
 const lireJeton=()=>{try{return localStorage.getItem(JETON)}catch(e){return null}};
 fetch('chapitres.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.actifs)){actifs=new Set(j.actifs);maj()}}).catch(()=>{});
-async function publier(jeton,garde){const b=$('publier');b.disabled=true;etat('Publication en cours…');
+let suivi=0;
+function suivre(attendu,n=0){if(!n)clearTimeout(suivi);suivi=setTimeout(()=>fetch('chapitres.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>j.actifs.join()===attendu).catch(()=>false).then(ok=>{
+if($('etat').className!=='ok')return;
+if(ok)etat('✓ En ligne : les élèves voient maintenant ces '+attendu.split(',').length+' chapitres (après actualisation de leur page).','ok');
+else if(n<60)suivre(attendu,n+1);else etat('✓ Publication envoyée. La mise en ligne prend plus de temps que d’habitude : vérifiez dans quelques minutes.','ok')}),10000)}
+async function publier(jeton,garde){const b=$('publier');b.disabled=true;b.textContent='Publication en cours…';etat('⏳ Publication en cours…');
 const h={Authorization:'Bearer '+jeton,Accept:'application/vnd.github+json'};
 try{const g=await fetch(API,{headers:h,cache:'no-store'});if(!g.ok)throw g.status;const sha=(await g.json()).sha;
 const liste=[...document.querySelectorAll('.listes input')].map(i=>i.value).filter(c=>actifs.has(c));
 const r=await fetch(API,{method:'PUT',headers:h,body:JSON.stringify({message:'Chapitres visibles',sha,content:btoa(JSON.stringify({actifs:liste}))})});if(!r.ok)throw r.status;
-if(garde)ecrire(JETON,jeton);etat('Publié : '+liste.length+' chapitres. Visible par les élèves d’ici quelques minutes.')}
-catch(c){if(c===401)ecrire(JETON,null);etat(c===401?'Clé refusée ou expirée : cliquez de nouveau sur Publier et collez une nouvelle clé.':c===403||c===404?'La clé n’a pas le droit d’écrire dans le dépôt de la classe.':'Publication impossible ('+c+'). Vérifiez la connexion et réessayez.')}
-b.disabled=false}
+if(garde)ecrire(JETON,jeton);etat('✓ Publication envoyée ('+liste.length+' chapitres). Mise en ligne en cours, quelques minutes…','ok');suivre(liste.join())}
+catch(c){if(c===401)ecrire(JETON,null);etat('✗ '+(c===401?'Clé refusée ou expirée : cliquez de nouveau sur Publier et collez une nouvelle clé.':c===403||c===404?'La clé n’a pas le droit d’écrire dans le dépôt de la classe.':'Publication impossible ('+c+'). Vérifiez la connexion et réessayez.'),'err')}
+b.disabled=false;b.textContent='Publier pour les élèves'}
 $('publier').addEventListener('click',()=>{const j=lireJeton();if(j)return publier(j,true);$('jeton').value='';$('cle').showModal()});
 $('valider').addEventListener('click',()=>{const j=$('jeton').value.trim();if(!j)return;$('jeton').value='';$('cle').close();publier(j,$('garde').checked)});
 document.addEventListener('click',e=>{if(e.target.closest('#oubli'))ecrire(JETON,null)});
