@@ -31,3 +31,6 @@
 - Mode de réglage des leçons, « ✎ Personnaliser » : afficher, masquer, renommer, déplacer, ajouter ou supprimer les tuiles et le contenu des fenêtres, changer les liens, avec retour arrière.
 - Les réglages sont enregistrés dans contenu.json, qui est prioritaire sur les liens écrits dans index.html.
 - Administration : accès par la clé GitHub, vérifiée auprès de GitHub, à la place du mot de passe.
+
+## 1.10 (28/12/2026)
+- Grilles d’évaluation des TP1, TP2, TP3, TP5, TP6, TP7, TP8, TP9 et TP10 : les liens ouvrent les pages interactives.
